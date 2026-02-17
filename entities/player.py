@@ -21,6 +21,7 @@ class Player:
 
 
     def take_damage(self, dmg):
+        dmg = max(1, dmg - self.armor_reduction)
         self.health -= dmg
         if self.health < 0:
             self.health = 0
@@ -80,6 +81,14 @@ class Player:
     def gain_xp(self, amount):
         self.xp += round(amount)
         self.level_up()
+
+
+    @property
+    def armor_reduction(self) -> int:
+        armor_item = self.equipment.get("armor")
+        if armor_item is None:
+            return 0
+        return armor_item.data.defense
 
 
     @property

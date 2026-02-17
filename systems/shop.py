@@ -6,7 +6,7 @@ from enum import Enum
 class ShopType(Enum):
     Potion = 1
     Weapon = 2
-    Armour = 3
+    Armor = 3
 
 class Shop:
     def __init__(self, items, name: str, shop_type: ShopType = ShopType.Potion):
@@ -19,13 +19,11 @@ class Shop:
         print(f"Welcome to {self.name}")
         while True:
 
-            shop_menu = "0. exit\n"
-            for idx, item in enumerate(self.items):
-                shop_menu += f"{idx + 1}. {item.name}: [bright_yellow]{item.price}[/bright_yellow]\n"
-            shop_menu = shop_menu.rstrip()
+            print("0. back")
+            for idx, item in enumerate(self.items, start=1):
+                print(f"{idx}. {item.name}: [bright_yellow]{item.price}[/bright_yellow]")
 
             try:
-                print(shop_menu)
                 shop_choice = int(input("Choose an option: "))
 
                 if shop_choice == 0:

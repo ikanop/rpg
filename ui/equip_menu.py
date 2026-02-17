@@ -1,6 +1,5 @@
 from rich import print
 from rich.prompt import Prompt
-
 from core.cli_helper import clear
 
 def equip_menu(player):
@@ -16,11 +15,19 @@ def equip_menu(player):
             return
 
         print("[bold]Equip Menu[/bold]\n")
+        print("[bold]Currently Equipped:[/bold]")
+        for slot, equipped in player.equipment.items():
+            if equipped:
+                stat_value = next(iter(vars(equipped.data).values()), "?")
+                print(f"- {slot.capitalize()}: {equipped.name} (+{stat_value})")
+            else:
+                print(f"- {slot.capitalize()}: None")
+        print("0. Back")
 
         for idx, item in enumerate(equippable_items, start=1):
-            print(f"{idx}. {item.name} ({item.item_type})")
+            stat_value = next(iter(vars(item.data).values()))
+            print(f"{idx}. {item.name} ({item.item_type} +{stat_value})")
 
-        print("0. Back")
 
         try:
             choice = int(Prompt.ask("\nChoose an item to equip"))
@@ -28,7 +35,7 @@ def equip_menu(player):
             if choice == 0:
                 return
 
-            if choice < 1 or choice < len(equippable_items):
+            if choice < 1 or choice > len(equippable_items):
                 raise ValueError
 
         except ValueError:

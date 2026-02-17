@@ -1,9 +1,9 @@
-from systems.equip import equip_menu
-from items.items import POTION_SHOP_ITEMS, WEAPON_SHOP_ITEMS
+from ui.equip_menu import equip_menu
+from items.items import POTION_SHOP_ITEMS, WEAPON_SHOP_ITEMS, ARMOR_SHOP_ITEMS
 from entities.player import Player
-from systems.fight_menu import fight_menu
+from ui.fight_menu import fight_menu
 from systems.shop import Shop, ShopType
-from .menu import Menu
+from ui.menu import Menu
 
 
 class Game:
@@ -17,7 +17,8 @@ class Game:
 
     def initialize_shops(self):
         self.shops.append(Shop(POTION_SHOP_ITEMS, "Potion Shop", ShopType.Potion))
-        self.shops.append((Shop(WEAPON_SHOP_ITEMS, "Weapon Shop", ShopType.Weapon)))
+        self.shops.append(Shop(WEAPON_SHOP_ITEMS, "Weapon Shop", ShopType.Weapon))
+        self.shops.append(Shop(ARMOR_SHOP_ITEMS, "Armor Shop", ShopType.Armor))
 
 
     def main_menu(self):
@@ -46,12 +47,18 @@ class Game:
                     ("Stats", do_stats),
                     ("Equip", do_equip),
                     ("Shop", do_shop),
-                    ("Exit game", do_exit)
                 ],
+                zero_option=("Exit game", do_exit)
             ).run()
 
     def select_shop(self):
-        while True:
+        running = True
+
+        def do_back():
+            nonlocal running
+            running = False
+
+        while running:
             options = []
 
             for shop in self.shops:
@@ -60,6 +67,8 @@ class Game:
 
                 options.append((shop.name, enter_shop))
 
-            options.append(("Back", lambda: None))
-
-            Menu("Choose a shop", options).run()
+            Menu(
+                "Choose a shop", 
+                options,
+                zero_option=("Back", do_back)
+            ).run()

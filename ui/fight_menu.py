@@ -1,8 +1,8 @@
 from core.cli_helper import clear
-from core.menu import Menu
-from .combat import run_combat
-from .dungeon import run_dungeon
-from .encounters import random_enemy
+from ui.menu import Menu
+from systems.combat import run_combat
+from systems.dungeon import Dungeon
+from systems.encounters import random_enemy
 from rich import print
 
 
@@ -23,7 +23,7 @@ def fight_menu(player):
             input("Press Enter to continue...")
 
     def do_dungeon():
-        run_dungeon()
+        dungeon = Dungeon()
 
     while running:
         Menu(
@@ -31,6 +31,6 @@ def fight_menu(player):
             [
                 ("Normal Fight", do_normal),
                 ("Dungeon", do_dungeon),
-                ("Back", do_back)
             ],
+            zero_option=("Back", do_back)
         ).run()

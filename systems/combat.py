@@ -25,6 +25,13 @@ def run_combat(player, enemy):
             enemy.take_damage(player.total_damage)
             player.take_damage(enemy.damage)
 
+            if player.health <= 0:
+                player.handle_death()
+                clear()
+                print("[red]You Died![/red]")
+                input("Press Enter to continue...")
+                return "player_dead"
+
             if enemy.health <= 0:
                 player.gain_xp(enemy.xp)
                 player.coins += enemy.coins
@@ -32,9 +39,3 @@ def run_combat(player, enemy):
                     player.inventory.add(item)
                 clear()
                 return "enemy_dead"
-            if player.health <= 0:
-                player.handle_death()
-                clear()
-                print("[red]You Died![/red]")
-                input("Press Enter to continue...")
-                return "player_dead"
