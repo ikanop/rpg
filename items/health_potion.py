@@ -1,11 +1,12 @@
-from .potion_type import  PotionType
+from .potion_type import PotionType
 
 class HealthPotion:
+    AMOUNTS = {
+        PotionType.Minor: 1,
+        PotionType.Major: 3,
+        PotionType.Super: 5,
+    }
+
     def __init__(self, potion_type: PotionType):
         self.potion_type = potion_type
-        if potion_type == PotionType.Minor:
-            self.amount = 30
-        elif potion_type == PotionType.Major:
-            self.amount = 60
-        elif potion_type == PotionType.Super:
-            self.amount = 100
+        self.amount = self.AMOUNTS[potion_type]

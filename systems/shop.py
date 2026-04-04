@@ -9,52 +9,54 @@ class ShopType(Enum):
     Armor = 3
 
 class Shop:
-    def __init__(self, items, name: str, shop_type: ShopType = ShopType.Potion):
+    def __init__(self, items, name: str, shop_type: ShopType):
         self.items = items
         self.name = name
         self.shop_type = shop_type
 
     def run_shop(self, player):
         clear()
-        print(f"Welcome to {self.name}")
+        print(f"Welcome to {self.name} ({self.shop_type.name})")
         while True:
 
             print("0. back")
             for idx, item in enumerate(self.items, start=1):
                 print(f"{idx}. {item.name}: [bright_yellow]{item.price}[/bright_yellow]")
+                if item.description:
+                    print(f"   {item.description}")
 
             try:
-                shop_choice = int(input("Choose an option: "))
+                selected_index = int(input("Choose an option: "))
 
-                if shop_choice == 0:
+                if selected_index == 0:
                     clear()
                     return
 
-                if shop_choice < 0 or shop_choice > len(self.items):
+                if selected_index < 0 or selected_index > len(self.items):
                     raise ValueError
 
             except ValueError:
                 print(Text("not a valid input", style="red"))
                 continue
 
-            choice = self.items[shop_choice - 1]
+            selected_item = self.items[selected_index - 1]
 
-            if player.coins >= choice.price:
-                player.coins -= choice.price
-                player.inventory.add(choice)
+            if player.gold >= selected_item.price:
+                player.gold -= selected_item.price
+                player.inventory.add(selected_item)
                 print()
                 print(
-                    f"you bought a {choice.name}, "
+                    f"you bought a {selected_item.name}, "
                     f"you now have "
-                    f"[bright_yellow]{player.coins}[/bright_yellow] coins left"
+                    f"[bright_yellow]{player.gold}[/bright_yellow] gold left"
                 )
                 print()
 
             else:
                 print()
                 print(
-                    f"[red]you don't have enough coins, "
+                    f"[red]you don't have enough gold, "
                     f"you only have "
-                    f"[bright_yellow]{player.coins}[/bright_yellow] coins[/red]"
+                    f"[bright_yellow]{player.gold}[/bright_yellow] gold[/red]"
                 )
                 print()

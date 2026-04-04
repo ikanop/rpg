@@ -1,6 +1,6 @@
 from enum import Enum
 
 class PotionType(Enum):
-    Major = 1
-    Minor = 2
+    Minor = 1
+    Major = 2
     Super = 3

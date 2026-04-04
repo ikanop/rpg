@@ -7,23 +7,32 @@ from rich import print
 
 
 def fight_menu(player):
-    running =  True
+    running = True
 
     def do_back():
+        clear()
         nonlocal running
         running = False
 
     def do_normal():
+        clear()
         enemy = random_enemy()
         result = run_combat(player, enemy)
 
-        if result == "won":
+        if result == "fled":
+            clear()
+            print("You fled the battle.")
+            input("Press Enter to continue...")
+            clear()
+        elif result == "enemy_dead":
             clear()
             print("[green]You won![/green]")
             input("Press Enter to continue...")
+            clear()
 
     def do_dungeon():
-        dungeon = Dungeon()
+        clear()
+        Dungeon(player)
 
     while running:
         Menu(
@@ -32,5 +41,6 @@ def fight_menu(player):
                 ("Normal Fight", do_normal),
                 ("Dungeon", do_dungeon),
             ],
-            zero_option=("Back", do_back)
+            zero_option=("Back", do_back),
         ).run()
+

@@ -6,36 +6,40 @@ from rich.text import Text
 
 class Player:
     def __init__(self):
-        self.max_health = 10
-        self.health = self.max_health
+        self.max_hp = 10
+        self.current_hp = self.max_hp
         self.xp = 0
         self.level = 1
         self.base_damage = 1
-        self.speed = 1
-        self.coins = 100
+        self.attack_speed = 1
+        self.gold = 100
         self.inventory = Inventory()
-        self.equipment = {
+        self.equipment_slots = {
             "weapon": None,
             "armor": None,
         }
 
 
-    def take_damage(self, dmg):
-        dmg = max(1, dmg - self.armor_reduction)
-        self.health -= dmg
-        if self.health < 0:
-            self.health = 0
+    def receive_damage(self, incoming_damage):
+        incoming_damage = max(1, incoming_damage - self.defense)
+        self.current_hp -= incoming_damage
+        if self.current_hp < 0:
+            self.current_hp = 0
 
 
-    def stats(self):
+    def display_stats(self):
         table = Table(title="Player Stats")
 
         table.add_column(Padding("Stats", (0, 3, 0, 0)), justify="left")
         table.add_column(Padding("Value", (0, 0, 0, 3)), justify="right")
 
         table.add_row(
-            "Health",
-            Text(f"{self.health}/{self.max_health}", style="green")
+            "HP",
+            Text(f"{self.current_hp}/{self.max_hp}", style="green")
+        )
+        table.add_row(
+            "Defense",
+            Text(f"{self.defense}", style="blue")
         )
         table.add_row(
             "Experience",
@@ -50,12 +54,12 @@ class Player:
             Text(f"{self.total_damage}", style="red")
         )
         table.add_row(
-            "Speed",
-            Text(f"{self.speed}", style="bright_green")
+            "Attack Speed",
+            Text(f"{self.attack_speed}", style="bright_green")
         )
         table.add_row(
-            "Coins",
-            Text(f"{self.coins}", style="bright_yellow")
+            "Gold",
+            Text(f"{self.gold}", style="bright_yellow")
         )
         table.add_row(
             "Inventory",
@@ -66,9 +70,9 @@ class Player:
         console.print("", table)
 
 
-    def handle_death(self):
-        self.coins = round(self.coins * 0.85)
-        self.health = self.max_health
+    def on_death(self):
+        self.gold = round(self.gold * 0.85)
+        self.current_hp = self.max_hp
 
 
     def level_up(self):
@@ -78,14 +82,14 @@ class Player:
             self.base_damage = round(self.level * 1.17)
 
 
-    def gain_xp(self, amount):
+    def gain_xp(self, amount: int):
         self.xp += round(amount)
         self.level_up()
 
 
     @property
-    def armor_reduction(self) -> int:
-        armor_item = self.equipment.get("armor")
+    def defense(self) -> int:
+        armor_item = self.equipment_slots.get("armor")
         if armor_item is None:
             return 0
         return armor_item.data.defense
@@ -93,7 +97,7 @@ class Player:
 
     @property
     def weapon_damage(self) -> int:
-        weapon_item = self.equipment.get("weapon")
+        weapon_item = self.equipment_slots.get("weapon")
         if weapon_item is None:
             return 0
         return weapon_item.data.damage
@@ -104,18 +108,18 @@ class Player:
         return self.base_damage + self.weapon_damage
 
 
-    def equip(self, item) -> bool:
-        slot = item.item_type
-        if slot not in self.equipment:
+    def equip_item(self, item) -> bool:
+        slot = item.slot
+        if slot not in self.equipment_slots:
             return False
 
         if item not in self.inventory.items:
             return False
 
-        current = self.equipment[slot]
+        current = self.equipment_slots[slot]
         if current is not None:
             self.inventory.add(current)
 
         self.inventory.items.remove(item)
-        self.equipment[slot] = item
+        self.equipment_slots[slot] = item
         return True

@@ -1,3 +1,4 @@
+from core.cli_helper import clear
 from ui.equip_menu import equip_menu
 from items.items import POTION_SHOP_ITEMS, WEAPON_SHOP_ITEMS, ARMOR_SHOP_ITEMS
 from entities.player import Player
@@ -16,28 +17,38 @@ class Game:
         self.main_menu()
 
     def initialize_shops(self):
-        self.shops.append(Shop(POTION_SHOP_ITEMS, "Potion Shop", ShopType.Potion))
-        self.shops.append(Shop(WEAPON_SHOP_ITEMS, "Weapon Shop", ShopType.Weapon))
-        self.shops.append(Shop(ARMOR_SHOP_ITEMS, "Armor Shop", ShopType.Armor))
+        self.shops.append(Shop(POTION_SHOP_ITEMS, "Merlin's Elixirs", ShopType.Potion))
+        self.shops.append(Shop(WEAPON_SHOP_ITEMS, "The Crimson Anvil", ShopType.Weapon))
+        self.shops.append(Shop(ARMOR_SHOP_ITEMS, "Ironclad Armory", ShopType.Armor))
 
 
     def main_menu(self):
         self.running = True
 
         def do_fight():
+            clear()
             fight_menu(self.player)
 
         def do_stats():
-            self.player.stats()
+            clear()
+            self.player.display_stats()
+            input("Press Enter to continue...")
+            clear()
 
         def do_equip():
+            clear()
             equip_menu(self.player)
 
         def do_shop():
+            clear()
             self.select_shop()
 
         def do_exit():
-            self.running = False
+            clear()
+            confirm = input("Are you sure you want to exit? (y/n):").lower()
+            if confirm == "y":
+                clear()
+                self.running = False
 
         while self.running:
             Menu(
@@ -55,6 +66,7 @@ class Game:
         running = True
 
         def do_back():
+            clear()
             nonlocal running
             running = False
 

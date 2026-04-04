@@ -1,3 +1,6 @@
+from core.cli_helper import clear
+
+
 class Menu:
     def __init__(self, title, options, zero_option=None):
         self.title = title
@@ -6,7 +9,7 @@ class Menu:
 
     def run(self):
         while True:
-            print(f"\n{self.title}")
+            print(f"{self.title}")
 
             if self.zero_option is not None:
                 print(f"0. {self.zero_option[0]}")

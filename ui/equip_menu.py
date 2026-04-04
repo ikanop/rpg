@@ -1,50 +1,51 @@
 from rich import print
-from rich.prompt import Prompt
 from core.cli_helper import clear
 
 def equip_menu(player):
     clear()
     while True:
-        equippable_items = [
+        available_equipment = [
             item for item in player.inventory.items
-            if item.item_type in player.equipment
+            if item.slot in player.equipment_slots
         ]
-
-        if not equippable_items:
-            print("[red]You have no equippable items[/red]")
-            return
 
         print("[bold]Equip Menu[/bold]\n")
         print("[bold]Currently Equipped:[/bold]")
-        for slot, equipped in player.equipment.items():
-            if equipped:
-                stat_value = next(iter(vars(equipped.data).values()), "?")
-                print(f"- {slot.capitalize()}: {equipped.name} (+{stat_value})")
+        for slot_name, equipped_item in player.equipment_slots.items():
+            if equipped_item:
+                stat_value = next(iter(vars(equipped_item.data).values()), "?")
+                print(f"- {slot_name.capitalize()}: {equipped_item.name} (+{stat_value})")
             else:
-                print(f"- {slot.capitalize()}: None")
-        print("0. Back")
+                print(f"- {slot_name.capitalize()}: None")
 
-        for idx, item in enumerate(equippable_items, start=1):
+        print("\n[bold]Available Items:[/bold]")
+
+        if not available_equipment:
+            print("[dim]You have no equippable items.[/dim]")
+            input("\nPress Enter to go back...")
+            clear()
+            return
+
+        for idx, item in enumerate(available_equipment, start=1):
             stat_value = next(iter(vars(item.data).values()))
-            print(f"{idx}. {item.name} ({item.item_type} +{stat_value})")
-
+            print(f"{idx}. {item.name} ({item.slot} +{stat_value})")
 
         try:
-            choice = int(Prompt.ask("\nChoose an item to equip"))
+            selected_option = int(input("\nChoose an item to equip (0 to go back)"))
 
-            if choice == 0:
+            if selected_option == 0:
                 return
 
-            if choice < 1 or choice > len(equippable_items):
+            if selected_option < 1 or selected_option > len(available_equipment):
                 raise ValueError
 
         except ValueError:
             print("[red]Invalid choice[/red]")
             continue
 
-        selected_item = equippable_items[choice - 1]
+        selected_item = available_equipment[selected_option - 1]
 
-        success = player.equip(selected_item)
+        success = player.equip_item(selected_item)
 
         if success:
             print(f"[green]Equipped {selected_item.name}![/green]")
